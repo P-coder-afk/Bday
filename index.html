@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Pranjal! ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF8F5',
+                        blush: '#FCECE8',
+                        rosegold: '#D49A89',
+                        rosegoldDark: '#B77867',
+                        burgundy: '#4A1C24',
+                        burgundyLight: '#73343F',
+                        gold: '#D4AF37'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & 3D Card Utilities */
+        body {
+            background-color: #FDF8F5;
+            color: #4A1C24;
+            overflow-x: hidden;
+        }
+
+        /* Floating ambient elements */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(-15vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .floating-petal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear infinite;
+        }
+
+        /* 3D Flip Card Styling */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Candle Flame Animation */
+        @keyframes flicker {
+            0%, 100% {
+                transform: translateX(-50%) scale(1) rotate(-2deg);
+                opacity: 1;
+            }
+            25% {
+                transform: translateX(-50%) scale(1.06, 0.96) rotate(2deg);
+                opacity: 0.92;
+            }
+            50% {
+                transform: translateX(-50%) scale(0.95, 1.05) rotate(-1deg);
+                opacity: 1;
+            }
+            75% {
+                transform: translateX(-50%) scale(1.04, 0.98) rotate(3deg);
+                opacity: 0.95;
+            }
+        }
+
+        .candle-flame {
+            animation: flicker 1.4s infinite ease-in-out;
+            transform-origin: bottom center;
+            box-shadow: 0 0 18px 4px rgba(255, 183, 77, 0.65), 0 0 35px 10px rgba(255, 111, 0, 0.35);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .candle-flame.blown-out {
+            opacity: 0 !important;
+            transform: translateX(-50%) scale(0.1) !important;
+            animation: none;
+        }
+
+        /* Smoke Rise Animation */
+        @keyframes smokeRise {
+            0% {
+                opacity: 0.85;
+                transform: translate(-50%, 0) scale(0.5);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translate(-35%, -22px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-65%, -45px) scale(1.8);
+            }
+        }
+
+        .smoke-puff {
+            animation: smokeRise 1.8s forwards ease-out;
+        }
+
+        /* Envelope Animation */
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+        }
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .letter-paper {
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s, box-shadow 0.5s ease;
+        }
+        .envelope-wrapper.open .letter-paper {
+            transform: translateY(-110px);
+        }
+
+        @media (max-width: 640px) {
+            .envelope-wrapper.open .letter-paper {
+                transform: translateY(-85px);
+            }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D49A89;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-rosegold/30 selection:text-burgundy relative">
+
+    <!-- Ambient Floating Petals/Hearts Container -->
+    <div id="ambient-container" aria-hidden="true"></div>
+
+    <!-- Subtle Floating Notification Toast -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-burgundy text-cream px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i data-lucide="sparkles" class="w-4 h-4 text-rosegold"></i>
+        <span id="toast-text">Notification</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-40 backdrop-blur-md bg-cream/80 border-b border-rosegold/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <a href="#hero" class="font-serif italic text-xl sm:text-2xl font-semibold text-burgundy tracking-tight flex items-center gap-2">
+                <span>For Pranjal</span>
+                <span class="text-rosegold text-lg">♥</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-7 text-sm font-medium text-burgundyLight">
+                <a href="#reasons" class="hover:text-burgundy transition-colors">Why You're Amazing</a>
+                <a href="#memories" class="hover:text-burgundy transition-colors">Memory Lane</a>
+                <a href="#wish" class="hover:text-burgundy transition-colors">Make a Wish</a>
+                <a href="#letter" class="hover:text-burgundy transition-colors">Love Note</a>
+            </div>
+
+            <!-- Music & Personalize Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="music-toggle-btn" onclick="toggleMelody()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-blush hover:bg-rosegold/25 text-burgundy border border-rosegold/40 text-xs sm:text-sm font-medium transition-all active:scale-95" title="Play/Pause Gentle Birthday Chime">
+                    <i id="music-icon" data-lucide="music" class="w-4 h-4 text-rosegoldDark"></i>
+                    <span id="music-label" class="hidden sm:inline">Play Chime</span>
+                </button>
+                <!--
+                <button onclick="toggleEditMode()" id="edit-mode-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-blush text-burgundy border border-rosegold/40 text-xs sm:text-sm font-medium transition-all shadow-sm active:scale-95" title="Customize messages & photos">
+                    <i data-lucide="pen-line" class="w-3.5 h-3.5 text-rosegoldDark"></i>
+                    <span id="edit-mode-label">Personalize</span>
+                </button>
+              -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO SECTION -->
+    <header id="hero" class="relative min-h-[88vh] flex flex-col items-center justify-center text-center px-4 sm:px-6 py-16 overflow-hidden">
+        <!-- Soft radial background glow -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div class="w-[340px] h-[340px] sm:w-[580px] sm:h-[580px] rounded-full bg-gradient-to-tr from-blush via-rosegold/20 to-amber-100/40 blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 max-w-3xl mx-auto space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-rosegold/30 text-rosegoldDark text-xs sm:text-sm font-medium tracking-wider uppercase shadow-sm">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Celebrating Your Special Day</span>
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </div>
+
+            <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold text-burgundy leading-[1.1] tracking-tight">
+                Happy Birthday,<br>
+                <span class="italic font-semibold bg-gradient-to-r from-burgundy via-rosegoldDark to-burgundy bg-clip-text text-transparent">Pranjal!</span>
+            </h1>
+
+            <p id="hero-subtitle" contenteditable="false" class="editable-text text-base sm:text-xl text-burgundyLight/90 max-w-xl mx-auto font-normal leading-relaxed rounded-xl px-2 py-1 transition-all">
+                Today the world shines a little brighter because it's the day you were born. Here is a little corner of the internet made just to celebrate your heart, your smile, and everything you are.
+            </p>
+
+            <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
+                <button onclick="triggerCelebration()" class="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-burgundy to-burgundyLight text-cream font-medium text-base sm:text-lg shadow-lg shadow-burgundy/20 hover:shadow-xl hover:shadow-burgundy/30 transition-all duration-300 hover:-translate-y-0.5 active:scale-95">
+                    <i data-lucide="party-popper" class="w-5 h-5 text-rosegold group-hover:rotate-12 transition-transform"></i>
+                    <span>Celebrate Pranjal</span>
+                </button>
+
+                <a href="#reasons" class="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/90 hover:bg-blush text-burgundy border border-rosegold/40 font-medium text-sm sm:text-base transition-all shadow-sm">
+                    <span>Explore Your Surprise</span>
+                    <i data-lucide="arrow-down" class="w-4 h-4 text-rosegoldDark"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. REASONS WHY YOU'RE AMAZING (Interactive Flip Cards) -->
+    <section id="reasons" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-20 reveal">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+            <span class="text-xs font-semibold uppercase tracking-widest text-rosegoldDark">Little Things & Big Things</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-burgundy">Reasons Why You're Amazing</h2>
+            <p class="text-burgundyLight text-sm sm:text-base">Tap any card to reveal a little note. (Click <span class="font-semibold">Personalize</span> at the top to edit any message!)</p>
+        </div>
+
+        <div id="reasons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Cards injected via JS for clean state & customization -->
+        </div>
+    </section>
+
+    <!-- 3. MEMORY LANE SCRAPBOOK GALLERY -->
+    <section id="memories" class="relative z-10 bg-blush/50 border-y border-rosegold/20 py-20 px-4 sm:px-6 reveal">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div class="space-y-2 max-w-xl">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-rosegoldDark">Captured Moments</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold text-burgundy">Our Memory Lane</h2>
+                    <p class="text-burgundyLight text-sm sm:text-base">Click <span class="font-semibold text-burgundy">"Add Photo"</span> on any Polaroid to upload your favorite pictures of us directly from your device!</p>
+                </div>
+                <div class="text-xs text-burgundyLight/80 bg-white/80 px-4 py-2.5 rounded-2xl border border-rosegold/30 inline-flex items-center gap-2 self-start">
+                    <i data-lucide="camera" class="w-4 h-4 text-rosegoldDark"></i>
+                    <span>Photos stay private in your browser</span>
+                </div>
+            </div>
+
+            <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+                <!-- Polaroid items injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. MAKE A WISH & BLOW THE CANDLE -->
+    <section id="wish" class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-24 text-center reveal">
+        <div class="bg-white/90 backdrop-blur-sm border border-rosegold/30 rounded-3xl p-8 sm:p-14 shadow-xl shadow-rosegold/10 relative overflow-hidden">
+            <!-- Decorative corner accents -->
+            <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-blush/80 pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-blush/80 pointer-events-none"></div>
+
+            <span class="text-xs font-semibold uppercase tracking-widest text-rosegoldDark">Close Your Eyes</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-burgundy mt-2 mb-3">Make a Birthday Wish</h2>
+            <p id="wish-instruction" class="text-burgundyLight text-sm sm:text-base max-w-md mx-auto mb-10">
+                Think of your biggest wish for the year ahead, then tap the cake or candles to blow them out!
+            </p>
+
+            <!-- Interactive Virtual Birthday Cake -->
+            <div class="relative flex flex-col items-center justify-center pt-8 pb-4 select-none">
+                <div id="cake-interactive" onclick="blowOutCandles()" role="button" tabindex="0" aria-label="Birthday cake with glowing candles. Click to blow out." class="cursor-pointer group relative flex flex-col items-center transition-transform duration-300 hover:scale-[1.02] active:scale-95">
+                    
+                    <!-- Three Candles Row -->
+                    <div class="flex items-end gap-6 sm:gap-8 mb-[-4px] z-20">
+                        <!-- Candle 1 -->
+                        <div class="relative flex flex-col items-center">
+                            <div class="candle-flame w-4 h-6 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white absolute -top-7 left-1/2 -translate-x-1/2"></div>
+                            <div class="smoke-container absolute -top-7 left-1/2"></div>
+                            <div class="w-1 h-2 bg-burgundy rounded-full"></div>
+                            <div class="w-3.5 h-12 rounded-t-md bg-gradient-to-b from-rosegold to-rosegoldDark border border-white/40 shadow-sm"></div>
+                        </div>
+
+                        <!-- Candle 2 (Center Tallest) -->
+                        <div class="relative flex flex-col items-center">
+                            <div class="candle-flame w-4 h-7 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white absolute -top-8 left-1/2 -translate-x-1/2" style="animation-delay: 0.2s;"></div>
+                            <div class="smoke-container absolute -top-8 left-1/2"></div>
+                            <div class="w-1 h-2.5 bg-burgundy rounded-full"></div>
+                            <div class="w-4 h-14 rounded-t-md bg-gradient-to-b from-amber-200 via-rosegold to-burgundyLight border border-white/50 shadow-sm"></div>
+                        </div>
+
+                        <!-- Candle 3 -->
+                        <div class="relative flex flex-col items-center">
+                            <div class="candle-flame w-4 h-6 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white absolute -top-7 left-1/2 -translate-x-1/2" style="animation-delay: 0.4s;"></div>
+                            <div class="smoke-container absolute -top-7 left-1/2"></div>
+                            <div class="w-1 h-2 bg-burgundy rounded-full"></div>
+                            <div class="w-3.5 h-12 rounded-t-md bg-gradient-to-b from-rosegold to-rosegoldDark border border-white/40 shadow-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- Top Cake Tier -->
+                    <div class="w-44 sm:w-52 h-16 rounded-t-2xl bg-gradient-to-b from-[#FDE2E4] to-[#FAD2E1] border-x border-t border-rosegold/40 relative overflow-hidden z-10 shadow-inner">
+                        <!-- Cream Frosting Drips -->
+                        <div class="flex justify-between w-full">
+                            <div class="w-6 h-5 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-7 h-7 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-6 h-4 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-7 h-6 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-6 h-5 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-7 h-7 bg-white rounded-b-full shadow-sm"></div>
+                            <div class="w-6 h-4 bg-white rounded-b-full shadow-sm"></div>
+                        </div>
+                        <div class="text-center font-serif italic text-xs text-burgundy/80 mt-1">Pranjal</div>
+                    </div>
+
+                    <!-- Bottom Cake Tier -->
+                    <div class="w-60 sm:w-72 h-20 rounded-t-2xl rounded-b-lg bg-gradient-to-b from-[#F8D7DA] to-[#E8B4B8] border border-rosegold/50 relative overflow-hidden shadow-md">
+                        <!-- Cream Frosting Drips -->
+                        <div class="flex justify-between w-full">
+                            <div class="w-7 h-5 bg-cream rounded-b-full"></div>
+                            <div class="w-8 h-8 bg-cream rounded-b-full"></div>
+                            <div class="w-7 h-4 bg-cream rounded-b-full"></div>
+                            <div class="w-8 h-7 bg-cream rounded-b-full"></div>
+                            <div class="w-7 h-5 bg-cream rounded-b-full"></div>
+                            <div class="w-8 h-8 bg-cream rounded-b-full"></div>
+                            <div class="w-7 h-4 bg-cream rounded-b-full"></div>
+                            <div class="w-8 h-6 bg-cream rounded-b-full"></div>
+                        </div>
+                        <!-- Decorative Pearl Dots -->
+                        <div class="flex justify-around items-center px-4 mt-3">
+                            <span class="w-2 h-2 rounded-full bg-cream/90"></span>
+                            <span class="w-2 h-2 rounded-full bg-rosegoldDark/60"></span>
+                            <span class="w-2 h-2 rounded-full bg-cream/90"></span>
+                            <span class="w-2 h-2 rounded-full bg-rosegoldDark/60"></span>
+                            <span class="w-2 h-2 rounded-full bg-cream/90"></span>
+                            <span class="w-2 h-2 rounded-full bg-rosegoldDark/60"></span>
+                            <span class="w-2 h-2 rounded-full bg-cream/90"></span>
+                        </div>
+                    </div>
+
+                    <!-- Cake Stand Plate -->
+                    <div class="w-72 sm:w-80 h-3.5 rounded-full bg-gradient-to-r from-rosegold/40 via-white to-rosegold/40 border border-rosegold/40 shadow-md"></div>
+                    <div class="w-24 h-4 bg-gradient-to-b from-rosegold/50 to-rosegold/20 rounded-b-xl"></div>
+                </div>
+
+                <!-- Wish Granted Message & Relight Button -->
+                <div id="wish-granted-box" class="mt-8 space-y-4 transition-all duration-500">
+                    <button onclick="blowOutCandles()" id="blow-btn" class="px-6 py-2.5 rounded-full bg-blush hover:bg-rosegold/30 text-burgundy border border-rosegold/50 text-sm font-medium transition-all inline-flex items-center gap-2">
+                        <i data-lucide="wind" class="w-4 h-4 text-rosegoldDark"></i>
+                        <span>Blow Out Candles</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. HEARTFELT LOVE LETTER ENVELOPE -->
+    <section id="letter" class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-28 reveal">
+        <div class="text-center max-w-xl mx-auto mb-24 sm:mb-28 space-y-2">
+            <span class="text-xs font-semibold uppercase tracking-widest text-rosegoldDark">From My Heart to Yours</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-burgundy">A Birthday Note for You</h2>
+            <p class="text-burgundyLight text-sm sm:text-base">Tap the wax seal to open your letter.</p>
+        </div>
+
+        <!-- Interactive Envelope Container -->
+        <div class="flex flex-col items-center justify-center">
+            <div id="envelope-wrapper" onclick="toggleEnvelope()" class="envelope-wrapper relative w-full max-w-lg h-72 sm:h-80 bg-gradient-to-br from-[#F3D5CC] to-[#E6B8AA] rounded-2xl shadow-2xl cursor-pointer select-none border border-rosegold/50">
+                
+                <!-- Inside Letter Paper -->
+                <div id="letter-paper" onclick="event.stopPropagation()" class="letter-paper absolute inset-x-3 sm:inset-x-5 top-3 bottom-3 bg-[#FFFDFB] rounded-xl p-5 sm:p-7 shadow-lg border border-rosegold/30 z-10 flex flex-col justify-between overflow-y-auto">
+                    <div class="space-y-3 text-left">
+                        <div class="flex items-center justify-between border-b border-rosegold/20 pb-2">
+                            <span class="font-serif italic text-lg sm:text-xl text-burgundy font-semibold">Dearest Pranjal,</span>
+                            <span class="text-xs text-rosegoldDark font-medium">Happy Birthday ♥</span>
+                        </div>
+                        <p id="love-letter-body" contenteditable="false" class="editable-text text-xs sm:text-sm text-burgundyLight leading-relaxed font-normal rounded-lg p-1 transition-all">
+                            Happy Birthday to my Pranjuu 🥺 the person who brings warmth, laughter, and magic into every single day of my life..
+                        </p>
+                    </div>
+                    <div class="pt-3 flex items-center justify-between border-t border-rosegold/15 mt-2">
+                        <span id="love-letter-sign" contenteditable="false" class="editable-text font-serif italic text-sm sm:text-base text-burgundy rounded px-1">Forever yours ♥</span>
+                        <button onclick="toggleEnvelope()" class="text-xs text-rosegoldDark hover:text-burgundy underline font-medium">Close Envelope</button>
+                    </div>
+                </div>
+
+                <!-- Envelope Front Pocket Left & Right Flaps -->
+                <div class="absolute inset-0 z-20 pointer-events-none rounded-2xl overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[#E3B2A4] via-[#EBC2B6] to-transparent" style="clip-path: polygon(0 0, 52% 55%, 0 100%);"></div>
+                    <div class="absolute inset-0 bg-gradient-to-tl from-[#DDA899] via-[#E8BDB0] to-transparent" style="clip-path: polygon(100% 0, 48% 55%, 100% 100%);"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#D89E8E] to-[#E9BFB3]" style="clip-path: polygon(0 100%, 50% 48%, 100% 100%);"></div>
+                </div>
+
+                <!-- Top Envelope Flap -->
+                <div class="envelope-flap absolute inset-x-0 top-0 h-44 sm:h-48 bg-gradient-to-b from-[#D49A89] to-[#E5B8AA] z-30 rounded-t-2xl shadow-md pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 50% 85%);"></div>
+
+                <!-- Wax Seal Button -->
+                <div id="wax-seal" class="absolute top-28 sm:top-32 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-burgundy to-[#2E0E14] border-2 border-rosegold/70 shadow-lg flex items-center justify-center text-rosegold transition-transform duration-300 hover:scale-110">
+                    <span class="font-serif italic text-xl font-bold">P</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-rosegold/20 bg-blush/40 py-10 px-4 text-center">
+        <p class="font-serif italic text-xl text-burgundy">Made with all my love for Pranjal</p>
+        <p class="text-xs text-burgundyLight/75 mt-2">Wishing you the happiest birthday and the brightest year ahead ✨</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. DEFAULT DATA & STATE
+        // ==========================================
+        let isEditMode = false;
+        let candlesBlown = false;
+        let isPlayingMusic = false;
+        let audioCtx = null;
+        let melodyTimeout = null;
+
+        const defaultReasons = [
+            {
+                icon: "sparkles",
+                title: "Your Glorious Radiant Smile",
+                message: "The way you smilee 🥺 makes even the hardest diamond like heart melt .."
+            },
+            {
+                icon: "heart",
+                title: "Your Kind & Gentle Heart",
+                message: "You care so deeply and effortlessly for the people whom u love ( me , my parents ur parents ).. 😭😭🥺"
+            },
+            {
+                icon: "sun",
+                title: "Your Effortless Grace",
+                message: "You carry a warmth and beauty that leaves me in awe 😩😩😩."
+            },
+            {
+                icon: "coffee",
+                title: "Our Little Everyday Moments",
+                message: "Every late-night talk, shared joke, heavy flirts of uss our clinginess .. it makes the moments soo much special"
+            },
+            {
+                icon: "star",
+                title: "Your Strength & Spirit",
+                message: "I admire how passionately you chase ur goals and keep a positivistic mindset "
+            },
+            {
+                icon: "gift",
+                title: "Simply Being You",
+                message: "You don't ever have to try to be extraordinary—just being yourself is the greatest gift in my life. 🥲 and plz dont try to change just because of others "
+            }
+        ];
+
+        const defaultMemories = [
+  {
+    caption: "That smile that fixes my whole day",
+    date: "Pure Magic",
+    image: "./photos/pic1.jpeg",
+    rotation: "-rotate-2"
+  },
+  {
+    caption: "Effortlessly gorgeous, always",
+    date: "Main Character",
+    image: "./photos/pic2.jpeg",
+    rotation: "rotate-2"
+  },
+  {
+    caption: "My Birthday queeennn 🥹 ",
+    date: "Unmatched",
+    image: "./photos/pic3.jpeg",
+    rotation: "-rotate-1"
+  },
+  {
+    caption: "Here's to 18 and glowing brighter",
+    date: "Birthday Girl",
+    image: "./photos/pic4.jpeg",
+    rotation: "rotate-2"
+  }
+];
+
+        // ==========================================
+        // 2. RENDER CARDS & POLAROIDS
+        // ==========================================
+        function renderReasons() {
+            const grid = document.getElementById('reasons-grid');
+            grid.innerHTML = defaultReasons.map((item, idx) => `
+                <div onclick="flipCard(this)" class="flip-card perspective-1000 h-64 cursor-pointer group">
+                    <div class="flip-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+                        <!-- Front of Card -->
+                        <div class="backface-hidden absolute inset-0 bg-white/95 rounded-3xl border border-rosegold/30 p-7 shadow-md group-hover:shadow-xl group-hover:border-rosegold/60 transition-all flex flex-col items-center justify-center text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-blush flex items-center justify-center text-rosegoldDark mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-rosegoldDark mb-1">Reason #0${idx + 1}</span>
+                            <h3 class="font-serif text-xl font-semibold text-burgundy">${item.title}</h3>
+                            <span class="mt-4 text-xs text-burgundyLight/60 inline-flex items-center gap-1">
+                                <span>Tap to read</span>
+                                <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+                            </span>
+                        </div>
+
+                        <!-- Back of Card -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-burgundy to-burgundyLight text-cream rounded-3xl p-7 shadow-xl flex flex-col items-center justify-center text-center">
+                            <i data-lucide="heart" class="w-5 h-5 text-rosegold mb-3 fill-rosegold/40"></i>
+                            <p onclick="if(isEditMode) event.stopPropagation()" contenteditable="${isEditMode}" class="editable-text text-sm sm:text-base leading-relaxed font-normal text-cream/95 rounded-lg p-1.5">
+                                "${item.message}"
+                            </p>
+                            <span class="mt-4 text-[11px] uppercase tracking-wider text-rosegold/80">Tap to flip back</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function flipCard(cardEl) {
+            if (isEditMode) return;
+            const inner = cardEl.querySelector('.flip-inner');
+            inner.classList.toggle('rotate-y-180');
+        }
+
+        function renderPolaroids() {
+            const grid = document.getElementById('polaroid-grid');
+            grid.innerHTML = defaultMemories.map((mem, idx) => `
+                <div class="bg-white p-3.5 pb-5 rounded-2xl shadow-lg border border-rosegold/25 transition-all duration-300 hover:scale-[1.03] hover:rotate-0 ${mem.rotation} flex flex-col">
+                    <div class="relative aspect-square w-full rounded-xl overflow-hidden bg-blush group">
+                        <img id="polaroid-img-${idx}" src="${mem.image}" alt="${mem.caption}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://placehold.co/600x600/FCECE8/4A1C24?text=Memory+${idx+1}'">
+                        
+                        <!-- Upload Overlay Button -->
+                        <label for="upload-photo-${idx}" class="absolute inset-0 bg-burgundy/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-cream cursor-pointer backdrop-blur-[2px]">
+                            <div class="bg-white/95 text-burgundy px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                <i data-lucide="image-plus" class="w-4 h-4 text-rosegoldDark"></i>
+                                <span>Add Photo</span>
+                            </div>
+                        </label>
+                        <input type="file" id="upload-photo-${idx}" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, ${idx})">
+                    </div>
+
+                    <div class="pt-4 px-1 text-center space-y-1">
+                        <p contenteditable="${isEditMode}" class="editable-text font-serif italic text-base text-burgundy font-medium rounded px-1">${mem.caption}</p>
+                        <p contenteditable="${isEditMode}" class="editable-text text-[11px] uppercase tracking-widest text-rosegoldDark rounded px-1">${mem.date}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function handlePhotoUpload(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                defaultMemories[index].image = e.target.result;
+                const imgEl = document.getElementById(`polaroid-img-${index}`);
+                if (imgEl) imgEl.src = e.target.result;
+                showToast("Photo added to Pranjal's scrapbook! ✨");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // 3. PERSONALIZE / EDIT MODE TOGGLE
+        // ==========================================
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('edit-mode-btn');
+            const label = document.getElementById('edit-mode-label');
+            const editables = document.querySelectorAll('.editable-text');
+
+            if (isEditMode) {
+                // Flip all cards to back so user can edit messages easily
+                document.querySelectorAll('.flip-inner').forEach(el => el.classList.add('rotate-y-180'));
+                // Open envelope so love letter can be edited
+                document.getElementById('envelope-wrapper').classList.add('open');
+
+                editables.forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                    el.classList.add('ring-2', 'ring-rosegold', 'bg-rosegold/10');
+                });
+                btn.classList.add('bg-burgundy', 'text-cream', 'border-burgundy');
+                btn.classList.remove('bg-white', 'text-burgundy');
+                label.textContent = "Done Editing";
+                showToast("Edit mode active! Click any text to customize.");
+            } else {
+                editables.forEach(el => {
+                    el.setAttribute('contenteditable', 'false');
+                    el.classList.remove('ring-2', 'ring-rosegold', 'bg-rosegold/10');
+                });
+                btn.classList.remove('bg-burgundy', 'text-cream', 'border-burgundy');
+                btn.classList.add('bg-white', 'text-burgundy');
+                label.textContent = "Personalize";
+                showToast("Changes saved for this session! ♥");
+            }
+        }
+
+        // ==========================================
+        // 4. CONFETTI & CELEBRATION EFFECTS
+        // ==========================================
+        function fireWarmConfetti() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#D49A89', '#4A1C24', '#D4AF37', '#FAD2E1', '#FFFFFF'];
+            
+            confetti({
+                particleCount: 65,
+                spread: 70,
+                origin: { y: 0.65 },
+                colors: colors
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 45,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.65 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 45,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.65 },
+                    colors: colors
+                });
+            }, 220);
+        }
+
+        function triggerCelebration() {
+            fireWarmConfetti();
+            if (!isPlayingMusic) {
+                toggleMelody();
+            }
+            showToast("Happy Birthday, Pranjal! 🎉✨");
+        }
+
+        // ==========================================
+        // 5. VIRTUAL CAKE & BLOW CANDLES
+        // ==========================================
+        function blowOutCandles() {
+            if (candlesBlown) return;
+            candlesBlown = true;
+
+            const flames = document.querySelectorAll('.candle-flame');
+            const smokeContainers = document.querySelectorAll('.smoke-container');
+
+            flames.forEach(flame => flame.classList.add('blown-out'));
+
+            // Create delicate smoke puffs
+            smokeContainers.forEach(container => {
+                const puff = document.createElement('div');
+                puff.className = 'smoke-puff w-3 h-3 rounded-full bg-gray-300/80 blur-[2px]';
+                container.appendChild(puff);
+                setTimeout(() => puff.remove(), 1900);
+            });
+
+            // Celebratory burst
+            setTimeout(() => {
+                fireWarmConfetti();
+            }, 300);
+
+            document.getElementById('wish-instruction').innerHTML = `
+                <span class="text-burgundy font-medium">✨ Wish made! May every single dream come true this year, Pranjal. ✨</span>
+            `;
+
+            document.getElementById('wish-granted-box').innerHTML = `
+                <button onclick="relightCandles()" class="px-6 py-2.5 rounded-full bg-white hover:bg-blush text-burgundy border border-rosegold/50 text-sm font-medium transition-all inline-flex items-center gap-2 shadow-sm">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                    <span>Relight Candles</span>
+                </button>
+            `;
+            lucide.createIcons();
+        }
+
+        function relightCandles() {
+            candlesBlown = false;
+            document.querySelectorAll('.candle-flame').forEach(flame => flame.classList.remove('blown-out'));
+            document.getElementById('wish-instruction').textContent = "Think of your biggest wish for the year ahead, then tap the cake or candles to blow them out!";
+            document.getElementById('wish-granted-box').innerHTML = `
+                <button onclick="blowOutCandles()" id="blow-btn" class="px-6 py-2.5 rounded-full bg-blush hover:bg-rosegold/30 text-burgundy border border-rosegold/50 text-sm font-medium transition-all inline-flex items-center gap-2">
+                    <i data-lucide="wind" class="w-4 h-4 text-rosegoldDark"></i>
+                    <span>Blow Out Candles</span>
+                </button>
+            `;
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE ENVELOPE
+        // ==========================================
+        function toggleEnvelope() {
+            const wrapper = document.getElementById('envelope-wrapper');
+            const seal = document.getElementById('wax-seal');
+            wrapper.classList.toggle('open');
+            
+            if (wrapper.classList.contains('open')) {
+                seal.style.opacity = '0';
+                seal.style.pointerEvents = 'none';
+            } else {
+                setTimeout(() => {
+                    seal.style.opacity = '1';
+                    seal.style.pointerEvents = 'auto';
+                }, 400);
+            }
+        }
+
+        // ==========================================
+        // 7. WEB AUDIO API SOFT BIRTHDAY CHIME MELODY
+        // ==========================================
+        function toggleMelody() {
+            const label = document.getElementById('music-label');
+            const btn = document.getElementById('music-toggle-btn');
+
+            if (isPlayingMusic) {
+                isPlayingMusic = false;
+                clearTimeout(melodyTimeout);
+                label.textContent = "Play Chime";
+                btn.classList.remove('ring-2', 'ring-rosegold');
+                return;
+            }
+
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                isPlayingMusic = true;
+                label.textContent = "Playing ♪";
+                btn.classList.add('ring-2', 'ring-rosegold');
+                playBirthdayMusicBox();
+            } catch (err) {
+                showToast("Tap anywhere on the page to enable audio.");
+            }
+        }
+
+        function playBirthdayMusicBox() {
+            if (!isPlayingMusic || !audioCtx) return;
+
+            // Gentle Music Box "Happy Birthday" notes in F Major
+            const notes = [
+                { freq: 261.63, dur: 0.35 }, // C4
+                { freq: 261.63, dur: 0.25 }, // C4
+                { freq: 293.66, dur: 0.6 },  // D4
+                { freq: 261.63, dur: 0.6 },  // C4
+                { freq: 349.23, dur: 0.6 },  // F4
+                { freq: 329.63, dur: 1.1 },  // E4
+
+                { freq: 261.63, dur: 0.35 }, // C4
+                { freq: 261.63, dur: 0.25 }, // C4
+                { freq: 293.66, dur: 0.6 },  // D4
+                { freq: 261.63, dur: 0.6 },  // C4
+                { freq: 392.00, dur: 0.6 },  // G4
+                { freq: 349.23, dur: 1.1 },  // F4
+
+                { freq: 261.63, dur: 0.35 }, // C4
+                { freq: 261.63, dur: 0.25 }, // C4
+                { freq: 523.25, dur: 0.6 },  // C5
+                { freq: 440.00, dur: 0.6 },  // A4
+                { freq: 349.23, dur: 0.5 },  // F4
+                { freq: 329.63, dur: 0.5 },  // E4
+                { freq: 293.66, dur: 1.1 },  // D4
+
+                { freq: 466.16, dur: 0.35 }, // Bb4
+                { freq: 466.16, dur: 0.25 }, // Bb4
+                { freq: 440.00, dur: 0.6 },  // A4
+                { freq: 349.23, dur: 0.6 },  // F4
+                { freq: 392.00, dur: 0.6 },  // G4
+                { freq: 349.23, dur: 1.3 }   // F4
+            ];
+
+            let currentTime = audioCtx.currentTime + 0.05;
+            let totalDuration = 0;
+
+            notes.forEach(note => {
+                if (!isPlayingMusic) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(note.freq, currentTime);
+
+                // Soft bell-like envelope
+                gain.gain.setValueAtTime(0.001, currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.08, currentTime + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0008, currentTime + note.dur + 0.4);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(currentTime);
+                osc.stop(currentTime + note.dur + 0.45);
+
+                currentTime += note.dur;
+                totalDuration += note.dur;
+            });
+
+            // Loop softly after a brief pause
+            melodyTimeout = setTimeout(() => {
+                if (isPlayingMusic) playBirthdayMusicBox();
+            }, (totalDuration + 1.5) * 1000);
+        }
+
+        // ==========================================
+        // 8. AMBIENT FLOATING HEARTS & PETALS
+        // ==========================================
+        function createAmbientElements() {
+            const container = document.getElementById('ambient-container');
+            const symbols = ['♥', '✦', '❀', '✿'];
+            const colors = ['#D49A89', '#E6B8AA', '#D4AF37', '#F2C6BE'];
+
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-petal select-none';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = `${Math.random() * 100}vw`;
+                el.style.fontSize = `${12 + Math.random() * 14}px`;
+                el.style.color = colors[i % colors.length];
+                el.style.animationDuration = `${12 + Math.random() * 14}s`;
+                el.style.animationDelay = `${Math.random() * 12}s`;
+                container.appendChild(el);
+            }
+        }
+
+        // ==========================================
+        // 9. SCROLL REVEAL & TOAST HELPER
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast-message');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3200);
+        }
+
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            renderReasons();
+            renderPolaroids();
+            createAmbientElements();
+            initScrollReveal();
+        });
+    </script>
+</body>
+</html>
